@@ -1,6 +1,9 @@
-import { Link } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 
 const Footer = () => {
+  const { globalContactSetting } = usePage().props as any;
+  const hoursWeekday = globalContactSetting?.open_hours_weekday || "07:00 - 22:00";
+  const hoursWeekend = globalContactSetting?.open_hours_weekend || "08:00 - 23:00";
   return (
     <footer className="w-full bg-card border-t border-border">
       <div className="container mx-auto px-6 lg:px-12 py-16">
@@ -8,7 +11,7 @@ const Footer = () => {
           {/* Brand */}
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <img src="/images/logo.png" alt="De Raden" className="w-10 h-10 object-contain" />
+              <img src="/images/logo.png" alt="De Raden" className="w-10 h-10 object-contain" loading="lazy" decoding="async" />
               <h3 className="font-serif text-2xl font-semibold text-foreground">
                 De Raden
               </h3>
@@ -57,8 +60,8 @@ const Footer = () => {
               Jam Operasional
             </h4>
             <ul className="space-y-2 text-muted-foreground">
-              <li>Senin - Jumat: 07:00 - 22:00</li>
-              <li>Sabtu - Minggu: 08:00 - 23:00</li>
+              <li>Senin - Jumat: {hoursWeekday}</li>
+              <li>Sabtu - Minggu: {hoursWeekend}</li>
             </ul>
           </div>
         </div>

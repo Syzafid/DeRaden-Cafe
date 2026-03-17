@@ -15,13 +15,11 @@ interface ProductCardProps {
 
 const ProductCard = ({ name, price, image, className, category = "Coffee", onAddToCart, onClick }: ProductCardProps) => {
   return (
-    <motion.div
+    <div
       className={cn(
-        "group flex flex-col items-center p-4 pt-12 md:p-6 md:pt-12 bg-card rounded-2xl border border-border relative overflow-hidden min-w-[200px] md:min-w-0 snap-center",
+        "group flex flex-col items-center p-4 pt-12 md:p-6 md:pt-12 bg-card rounded-2xl border border-border relative overflow-hidden min-w-[200px] md:min-w-0 snap-center transition-transform hover:-translate-y-2 duration-300 ease-out",
         className
       )}
-      whileHover={{ y: -8 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
       onClick={onClick}
     >
       {/* Category Badge */}
@@ -42,7 +40,9 @@ const ProductCard = ({ name, price, image, className, category = "Coffee", onAdd
           <img
             src={image}
             alt={name}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover relative z-10"
+            loading="lazy"
+            decoding="async"
           />
         </motion.div>
       </div>
@@ -66,7 +66,7 @@ const ProductCard = ({ name, price, image, className, category = "Coffee", onAdd
       >
         <Plus className="w-4 h-4" /> Pesan Sekarang
       </Button>
-    </motion.div>
+    </div>
   );
 };
 

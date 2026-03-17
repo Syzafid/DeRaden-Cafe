@@ -3,14 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@inertiajs/react";
 import aboutImage from "@/assets/coffee-latte.jpg"; // Using an existing asset
 
-interface About {
-    title: string;
-    content_1: string;
-    content_2?: string;
-    image?: string;
-    button_text: string;
-    button_link: string;
-}
+import { About } from "@/types/models";
 
 interface AboutSectionProps {
     about?: About;
@@ -42,6 +35,8 @@ const AboutSection = ({ about }: AboutSectionProps) => {
                                 src={image}
                                 alt={title}
                                 className="w-full h-[500px] object-cover hover:scale-105 transition-transform duration-700"
+                                loading="lazy"
+                                decoding="async"
                             />
                         </div>
                         {/* Decorative Element */}

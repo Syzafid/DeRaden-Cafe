@@ -1,15 +1,9 @@
 <?php
 
-use App\Models\Product;
-use App\Models\Hero;
-use App\Models\About;
-use App\Models\Feature;
-use App\Models\Team;
-use App\Models\ContactSetting;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
+use App\Http\Controllers\PageController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\HeroController;
@@ -18,27 +12,19 @@ use App\Http\Controllers\FeatureController;
 use App\Http\Controllers\TeamController;
 use App\Http\Controllers\ContactSettingController;
 
-
-
-Route::get('/', function () {
-    return Inertia::render('Index', [
-        'featuredProducts' => Product::where('is_favorite', true)->latest()->get(),
-        'hero' => Hero::first(),
-        'about' => About::first(),
-        'features' => Feature::all(),
-        'teams' => Team::all()
-    ]);
-})->name('home');
+Route::get('/', [PageController::class, 'home'])->name('home');
 
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+})->middleware(['auth', 'verified', 'admin'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-    
+});
+
+Route::middleware(['auth', 'admin'])->group(function () {
     // Admin Product Routes
     Route::resource('products', ProductController::class)->except(['create', 'edit', 'show']);
 
@@ -80,18 +66,7 @@ Route::get('/storage/{path}', function ($path) {
     return response()->file($filePath);
 })->where('path', '.*');
 
-Route::get('/menu', function () {
-    return Inertia::render('Menu', [
-        'products' => Product::all(),
-        'categories' => \App\Models\Category::orderBy('order', 'asc')->get(),
-        'contactSetting' => ContactSetting::first()
-    ]);
-})->name('menu');
-
-Route::get('/kontak', function () {
-    return Inertia::render('Contact', [
-        'contactSetting' => ContactSetting::first()
-    ]);
-})->name('contact');
+Route::get('/menu', [PageController::class, 'menu'])->name('menu');
+Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
 
 require __DIR__.'/auth.php';

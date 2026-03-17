@@ -21,10 +21,7 @@ import { Label } from "@/components/ui/label";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-interface Category {
-    id: number;
-    name: string;
-}
+import { Category } from "@/types/models";
 
 interface AdminCategoryIndexProps extends PageProps {
     categories: Category[];

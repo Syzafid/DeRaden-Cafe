@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Team;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
 
 class TeamController extends Controller
 {
@@ -41,6 +43,8 @@ class TeamController extends Controller
 
         Team::create($validated);
 
+        Cache::forget('home.teams');
+
         return redirect()->route('teams.index');
     }
 
@@ -65,11 +69,13 @@ class TeamController extends Controller
         $validated = $request->validate($rules);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('team', 'public');
-            $validated['image'] = '/storage/' . $path;
+            ImageService::deleteOldImage($team->image);
+            $validated['image'] = ImageService::uploadAndOptimize($request->file('image'), 'team', 600);
         }
 
         $team->update($validated);
+
+        Cache::forget('home.teams');
 
         return redirect()->route('teams.index');
     }
@@ -79,7 +85,10 @@ class TeamController extends Controller
      */
     public function destroy(Team $team)
     {
+        ImageService::deleteOldImage($team->image);
         $team->delete();
+
+        Cache::forget('home.teams');
 
         return redirect()->route('teams.index');
     }

@@ -18,7 +18,7 @@ const Header = () => {
       <div className="container mx-auto px-6 lg:px-12 py-5">
         <nav className="flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3">
-            <img src="/images/logo.png" alt="De Raden" className="w-12 h-12 object-contain" />
+            <img src="/images/logo.png" alt="De Raden" className="w-12 h-12 object-contain" loading="lazy" decoding="async" />
             <span className="font-serif text-2xl font-semibold text-foreground tracking-tight">
               De Raden
             </span>

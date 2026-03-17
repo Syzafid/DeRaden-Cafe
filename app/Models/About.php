@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class About extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'title', 'content_1', 'content_2', 'image', 'button_text', 'button_link'
+    ];
     //
 }

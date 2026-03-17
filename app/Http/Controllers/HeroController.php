@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Hero;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
 
 class HeroController extends Controller
 {
@@ -48,14 +50,13 @@ class HeroController extends Controller
         $validated = $request->validate($rules);
 
         if ($request->hasFile('background_image')) {
-            // Optional: delete old image
-            // if ($hero->background_image) Storage::disk('public')->delete(...)
-
-            $path = $request->file('background_image')->store('hero', 'public');
-            $validated['background_image'] = '/storage/' . $path;
+            ImageService::deleteOldImage($hero->background_image);
+            $validated['background_image'] = ImageService::uploadAndOptimize($request->file('background_image'), 'hero', 1920);
         }
 
         $hero->update($validated);
+
+        Cache::forget('home.hero');
 
         return redirect()->back();
     }

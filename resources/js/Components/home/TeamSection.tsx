@@ -1,16 +1,7 @@
 import { motion } from "framer-motion";
 import { User, Twitter, Instagram, Linkedin } from "lucide-react";
 
-interface TeamMember {
-    id: number;
-    name: string;
-    role: string;
-    bio: string;
-    image?: string;
-    twitter_link?: string;
-    instagram_link?: string;
-    linkedin_link?: string;
-}
+import { TeamMember } from "@/types/models";
 
 interface TeamSectionProps {
     teams?: TeamMember[];
@@ -88,7 +79,7 @@ const TeamSection = ({ teams = [] }: TeamSectionProps) => {
                         >
                             <div className="h-64 bg-secondary flex items-center justify-center relative overflow-hidden">
                                 {member.image ? (
-                                    <img src={member.image} alt={member.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+                                    <img src={member.image} alt={member.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" decoding="async" />
                                 ) : (
                                     <User className="w-24 h-24 text-primary/40 group-hover:scale-110 transition-transform duration-500" />
                                 )}

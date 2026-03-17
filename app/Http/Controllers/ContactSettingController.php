@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ContactSetting;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 
 class ContactSettingController extends Controller
 {
@@ -47,6 +48,10 @@ class ContactSettingController extends Controller
         ]);
 
         $contact->update($validated);
+
+        Cache::forget('menu.contact');
+        Cache::forget('contact.setting');
+        Cache::forget('global.contact');
 
         return redirect()->back();
     }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Feature;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 
 class FeatureController extends Controller
 {
@@ -31,6 +32,8 @@ class FeatureController extends Controller
 
         Feature::create($validated);
 
+        Cache::forget('home.features');
+
         return redirect()->route('features.index');
     }
 
@@ -47,6 +50,8 @@ class FeatureController extends Controller
 
         $feature->update($validated);
 
+        Cache::forget('home.features');
+
         return redirect()->route('features.index');
     }
 
@@ -56,6 +61,8 @@ class FeatureController extends Controller
     public function destroy(Feature $feature)
     {
         $feature->delete();
+
+        Cache::forget('home.features');
 
         return redirect()->route('features.index');
     }

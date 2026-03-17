@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\About;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
 
 class AboutController extends Controller
 {
@@ -46,11 +48,13 @@ class AboutController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('about', 'public');
-            $validated['image'] = '/storage/' . $path;
+            ImageService::deleteOldImage($about->image);
+            $validated['image'] = ImageService::uploadAndOptimize($request->file('image'), 'about', 1200);
         }
 
         $about->update($validated);
+
+        Cache::forget('home.about');
 
         return redirect()->back();
     }

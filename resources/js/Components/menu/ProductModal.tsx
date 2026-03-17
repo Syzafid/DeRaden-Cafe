@@ -6,21 +6,12 @@ import {
     DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Plus, Minus, ShoppingCart, ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { ShoppingCart, ExternalLink, Plus, Minus } from "lucide-react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
-interface Product {
-    id: number;
-    name: string;
-    price: string;
-    image: string;
-    description?: string;
-    category?: string;
-    can_hot?: boolean;
-    can_cold?: boolean;
-}
+import { Product } from "@/types/models";
 
 interface ProductModalProps {
     product: Product | null;
@@ -40,10 +31,11 @@ const ProductModal = ({ product, isOpen, onClose, onAddToCart }: ProductModalPro
     const canCold = product.can_cold;
     const showTemperature = canHot || canCold;
 
-    // Set initial temperature based on availability
-    // If only one is available, force set it.
-    if (canHot && !canCold && temperature !== 'Hot') setTemperature('Hot');
-    if (!canHot && canCold && temperature !== 'Cold') setTemperature('Cold');
+    // Set initial temperature based on availability using useEffect to avoid render loop
+    useEffect(() => {
+        if (canHot && !canCold) setTemperature('Hot');
+        if (!canHot && canCold) setTemperature('Cold');
+    }, [canHot, canCold]);
 
     const handleIncrement = () => setQuantity((prev) => prev + 1);
     const handleDecrement = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));

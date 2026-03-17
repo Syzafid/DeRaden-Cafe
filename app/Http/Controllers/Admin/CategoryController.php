@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CategoryController extends Controller
 {
@@ -31,6 +32,8 @@ class CategoryController extends Controller
 
         \App\Models\Category::create($validated);
 
+        Cache::forget('menu.categories');
+
         return redirect()->back();
     }
 
@@ -47,6 +50,8 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
+        Cache::forget('menu.categories');
+
         return redirect()->back();
     }
 
@@ -57,6 +62,8 @@ class CategoryController extends Controller
     {
         $category = \App\Models\Category::findOrFail($id);
         $category->delete();
+
+        Cache::forget('menu.categories');
 
         return redirect()->back();
     }
@@ -73,6 +80,8 @@ class CategoryController extends Controller
             $previousCategory->update(['order' => $tempOrder]);
         }
 
+        Cache::forget('menu.categories');
+
         return redirect()->back();
     }
 
@@ -87,6 +96,8 @@ class CategoryController extends Controller
             $category->update(['order' => $nextCategory->order]);
             $nextCategory->update(['order' => $tempOrder]);
         }
+
+        Cache::forget('menu.categories');
 
         return redirect()->back();
     }

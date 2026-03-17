@@ -5,7 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use App\Services\ImageService;
+use App\Http\Requests\StoreProductRequest;
+use App\Http\Requests\UpdateProductRequest;
 
 class ProductController extends Controller
 {
@@ -15,7 +19,7 @@ class ProductController extends Controller
     public function index()
     {
         return Inertia::render('Admin/Product/Index', [
-            'products' => Product::latest()->get(),
+            'products' => Product::latest()->paginate(10),
             'categories' => \App\Models\Category::all(),
         ]);
     }
@@ -23,27 +27,20 @@ class ProductController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(StoreProductRequest $request)
     {
-        $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|string|max:255',
-            'description' => 'required|string',
-            'category' => 'required|string|max:255',
-            'is_favorite' => 'boolean',
-            'can_hot' => 'boolean',
-            'can_cold' => 'boolean',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:10240',
-        ]);
+        $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = '/storage/' . $path;
+            $validated['image'] = ImageService::uploadAndOptimize($request->file('image'), 'products', 800);
         }
 
         $validated['price'] = $this->formatPrice($validated['price']);
 
         Product::create($validated);
+
+        Cache::forget('home.featured_products');
+        Cache::forget('menu.products');
 
         return redirect()->route('products.index');
     }
@@ -51,38 +48,21 @@ class ProductController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Product $product)
+    public function update(UpdateProductRequest $request, Product $product)
     {
-        // Handling multipart/form-data with PUT/PATCH in PHP/Laravel can be tricky
-        // Often usually sending as POST with _method="PUT" from frontend
-        
-        $rules = [
-            'name' => 'required|string|max:255',
-            'price' => 'required|string|max:255',
-            'description' => 'required|string',
-            'category' => 'required|string|max:255',
-            'is_favorite' => 'boolean',
-            'can_hot' => 'boolean',
-            'can_cold' => 'boolean',
-        ];
+        $validated = $request->validated();
 
         if ($request->hasFile('image')) {
-             $rules['image'] = 'required|image|mimes:jpeg,png,jpg,gif|max:10240';
-        }
-
-        $validated = $request->validate($rules);
-
-        if ($request->hasFile('image')) {
-            // Delete old image if it's not a default seed image (optional check)
-            // Storage::disk('public')->delete(str_replace('/storage/', '', $product->image));
-
-            $path = $request->file('image')->store('products', 'public');
-            $validated['image'] = '/storage/' . $path;
+            ImageService::deleteOldImage($product->image);
+            $validated['image'] = ImageService::uploadAndOptimize($request->file('image'), 'products', 800);
         }
 
         $validated['price'] = $this->formatPrice($validated['price']);
 
         $product->update($validated);
+
+        Cache::forget('home.featured_products');
+        Cache::forget('menu.products');
 
         return redirect()->route('products.index');
     }
@@ -92,7 +72,12 @@ class ProductController extends Controller
      */
     public function destroy(Product $product)
     {
+        ImageService::deleteOldImage($product->image);
         $product->delete();
+
+        Cache::forget('home.featured_products');
+        Cache::forget('menu.products');
+
         return redirect()->route('products.index');
     }
 

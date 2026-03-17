@@ -39,25 +39,28 @@ import {
 } from "@/components/ui/popover"
 import { Badge } from "@/components/ui/badge";
 
-interface Product {
-    id: number;
-    name: string;
-    price: string;
-    category: string;
-    description?: string;
-    image: string;
-    is_favorite: boolean;
-    can_hot: boolean;
-    can_cold: boolean;
-}
+import { Product, Category } from "@/types/models";
+import {
+    Pagination,
+    PaginationContent,
+    PaginationItem,
+    PaginationLink,
+    PaginationNext,
+    PaginationPrevious,
+    PaginationEllipsis,
+} from "@/components/ui/pagination";
 
-interface Category {
-    id: number;
-    name: string;
+interface PaginatedProducts {
+    data: Product[];
+    links: { url: string | null; label: string; active: boolean }[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
 }
 
 interface AdminProductIndexProps extends PageProps {
-    products: Product[];
+    products: PaginatedProducts;
     categories: Category[];
 }
 
@@ -178,7 +181,7 @@ export default function Index({ auth, products, categories }: AdminProductIndexP
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody>
-                                    {products.map((product) => (
+                                    {products.data.map((product) => (
                                         <TableRow key={product.id}>
                                             <TableCell>
                                                 <img
@@ -228,6 +231,66 @@ export default function Index({ auth, products, categories }: AdminProductIndexP
                                 </TableBody>
                             </Table>
                         </div>
+                        
+                        {/* Pagination */}
+                        {products.last_page > 1 && (
+                            <div className="mt-6 flex justify-center">
+                                <Pagination>
+                                    <PaginationContent>
+                                        {products.links.map((link, i) => {
+                                            // Don't render "Previous" or "Next" if they don't have a URL (disabled state)
+                                            if (!link.url && (link.label.includes('Previous') || link.label.includes('Next'))) {
+                                                return null;
+                                            }
+
+                                            // Render Previous Button
+                                            if (link.label.includes('Previous')) {
+                                                return (
+                                                    <PaginationItem key={i}>
+                                                        <PaginationPrevious
+                                                            href={link.url || '#'}
+                                                            className={cn(!link.url && "opacity-50 pointer-events-none")}
+                                                        />
+                                                    </PaginationItem>
+                                                );
+                                            }
+
+                                            // Render Next Button
+                                            if (link.label.includes('Next')) {
+                                                return (
+                                                    <PaginationItem key={i}>
+                                                        <PaginationNext
+                                                            href={link.url || '#'}
+                                                            className={cn(!link.url && "opacity-50 pointer-events-none")}
+                                                        />
+                                                    </PaginationItem>
+                                                );
+                                            }
+
+                                            // Render Ellipsis
+                                            if (link.label === '...') {
+                                                return (
+                                                    <PaginationItem key={i}>
+                                                        <PaginationEllipsis />
+                                                    </PaginationItem>
+                                                );
+                                            }
+
+                                            // Render Page Links
+                                            return (
+                                                <PaginationItem key={i}>
+                                                    <PaginationLink
+                                                        href={link.url || '#'}
+                                                        isActive={link.active}
+                                                        dangerouslySetInnerHTML={{ __html: link.label }}
+                                                    />
+                                                </PaginationItem>
+                                            );
+                                        })}
+                                    </PaginationContent>
+                                </Pagination>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>

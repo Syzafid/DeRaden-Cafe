@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Vite-7-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" />
 </p>
 
-<h1 align="center">☕ European Café Elegance</h1>
+<h1 align="center">☕ De Raden Café</h1>
 
 <p align="center">
   <strong>A premium, full-stack café website built with modern web technologies.</strong><br/>
@@ -112,8 +112,8 @@ A comprehensive CMS to manage every aspect of the café website — **no code ch
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/your-username/european-cafe-elegance.git
-cd european-cafe-elegance/laravel-app
+git clone https://github.com/syzafid/DeRaden-Cafe.git
+cd DeRaden-Cafe/laravel-app
 
 # 2. One-command setup (installs dependencies, generates key, runs migrations, builds assets)
 composer setup
@@ -300,12 +300,6 @@ DB_PASSWORD=secret                 # Database password
 | `composer test` | Run PHPUnit test suite |
 | `npm run dev` | Start Vite dev server only |
 | `npm run build` | Build production assets |
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
 
 ---
 
